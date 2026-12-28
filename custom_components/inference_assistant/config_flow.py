@@ -313,16 +313,15 @@ class InferenceConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return self.async_create_entry(title=title, data=data)
 
         schema = CONFIRM_SCHEMA if confirming else FORM_SCHEMA
-        if server_type is not ServerType.SPLASH:
-            schema = schema.extend(
-                {
-                    vol.Optional(CONF_API_KEY): selector.TextSelector(
-                        selector.TextSelectorConfig(
-                            type=selector.TextSelectorType.PASSWORD
-                        )
+        schema = schema.extend(
+            {
+                vol.Optional(CONF_API_KEY): selector.TextSelector(
+                    selector.TextSelectorConfig(
+                        type=selector.TextSelectorType.PASSWORD
                     )
-                }
-            )
+                )
+            }
+        )
         if old_api_key:
             schema = schema.extend(
                 {vol.Optional(CONF_CLEAR_API_KEY): selector.BooleanSelector()}

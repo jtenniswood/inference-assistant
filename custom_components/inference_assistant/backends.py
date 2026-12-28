@@ -13,7 +13,13 @@ from prometheus_client.parser import text_string_to_metric_families
 from prometheus_client.samples import Sample
 from yarl import URL
 
-from .api import CannotConnectError, InvalidStatusError, async_get_status, status_value
+from .api import (
+    AuthenticationError,
+    CannotConnectError,
+    InvalidStatusError,
+    async_get_status,
+    status_value,
+)
 from .const import DEFAULT_PORT, REQUEST_TIMEOUT
 
 CONF_SERVER_TYPE = "server_type"
@@ -50,10 +56,6 @@ BACKENDS = {
 
 type Status = dict[str, Any]
 type MetricSamples = dict[str, list[Sample]]
-
-
-class AuthenticationError(CannotConnectError):
-    """The server rejected the monitoring credentials."""
 
 
 class MetricsUnavailableError(InvalidStatusError):
@@ -287,7 +289,7 @@ async def async_fetch_status(
 ) -> Status:
     """Poll the backend without invoking inference or loading a model."""
     if server_type is ServerType.SPLASH:
-        return await async_get_status(session, endpoint)
+        return await async_get_status(session, endpoint, api_key=api_key)
 
     url = URL(endpoint)
     if server_type in (ServerType.OLLAMA, ServerType.LM_STUDIO):
