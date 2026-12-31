@@ -49,7 +49,7 @@ All five server types report readiness. Other sensors depend on what the server 
 
 Enter a bare hostname or IP to use HTTP on the default port from the table. To use a different port, enter a host and port such as `192.168.1.50:8001`, or a full URL such as `http://192.168.1.50:8001/status`. A full URL without a port uses port 80 for HTTP or 443 for HTTPS. If Home Assistant runs on a separate machine, use an address reachable from Home Assistant, such as the server's LAN or VPN address.
 
-For **Ollama**, **LM Studio**, **llama.cpp**, and **vLLM**, enter a bearer token in **API key** if your monitoring endpoints require one. For **Splash**, `/status` must be reachable without a key.
+Enter a bearer token in **API key** if your monitoring endpoints require one. A Splash server started with `--api-key` protects `/status` too, so enter that key here; a Splash server without a key keeps working exactly as before. Note that network discovery probes `/status` without credentials, so key-protected Splash servers need to be added by their address.
 
 - **LM Studio** needs the local server running and the v1 REST API available.
 - **llama.cpp** needs to be started with `--metrics`. For router mode, enter the exact model ID of a loaded model in **Router model ID**. Use a separate entry for each model you want to monitor. Leave the field blank for a standalone server.

@@ -19,6 +19,10 @@ class CannotConnectError(Exception):
     """The status request failed."""
 
 
+class AuthenticationError(CannotConnectError):
+    """The server rejected the monitoring credentials."""
+
+
 def status_url(address: str) -> str:
     """Normalize a SPLASH server address to its status endpoint."""
     return monitoring_url(address, path="/status", default_port=DEFAULT_PORT)
@@ -49,15 +53,27 @@ def monitoring_url(address: str, *, path: str, default_port: int) -> str:
 
 
 async def async_get_status(
-    session: ClientSession, endpoint: str, *, timeout: float = REQUEST_TIMEOUT
+    session: ClientSession,
+    endpoint: str,
+    *,
+    api_key: str = "",
+    timeout: float = REQUEST_TIMEOUT,
 ) -> dict[str, Any]:
     """Fetch and validate the status document."""
+    headers = {}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
     try:
         async with session.get(
             endpoint,
+            headers=headers,
             timeout=ClientTimeout(total=timeout),
             allow_redirects=False,
         ) as response:
+            if response.status in (401, 403):
+                raise AuthenticationError(
+                    f"Status endpoint returned HTTP {response.status}"
+                )
             if response.status != 200:
                 raise CannotConnectError(
                     f"Status endpoint returned HTTP {response.status}"
